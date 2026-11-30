@@ -9,7 +9,7 @@ Provides Docker-like workspace isolation with **100% native hardware access** (N
 ## Features
 
 - **Isolated & Reproducible**: Powered by RoboStack and Pixi. No `sudo apt` or `rosdep` pollution on the host.
-- **Automated Setup & Distro Switching**: `./setup_workspace` installs Pixi if missing, queries `docs.ros.org` and RoboStack for available distributions, resolves the recommended Python version, and configures editor tooling automatically.
+- **Automated Setup & Distro Switching**: `./setup_ws` installs Pixi if missing, queries `docs.ros.org` and RoboStack for available distributions, resolves the recommended Python version, and configures editor tooling automatically.
 - **Dynamic Fast Builds**: Custom build scripts supporting single packages, wildcards (`build my_pkg*`), and clean builds (`clean all`).
 - **Tab Autocompletion**: Package name completion works automatically inside `pixi shell` (`build <TAB>`).
 - **VS Code Pre-configured**:
@@ -24,23 +24,23 @@ Provides Docker-like workspace isolation with **100% native hardware access** (N
 ## Ubuntu Setup (Native)
 
 ### 1. Clone & Setup Workspace
-Clone this template without its `.git` history and run `setup_workspace`:
+Clone this template without its `.git` history and run `setup_ws`:
 ```bash
 mkdir my_robot_ws
 cd my_robot_ws
 git clone --depth 1 https://github.com/CoreBotics-Lab/pixi_ros2_Template.git .
 rm -rf .git
 git init   # Optional: initialize fresh git history for your own project
-./setup_workspace
+./setup_ws
 ```
 
 > [!TIP]
-> **Creating a new GitHub repository?** You can also click **Use this template → Create a new repository** at the top of this repo on GitHub, then clone your new repository and run `./setup_workspace`.
+> **Creating a new GitHub repository?** You can also click **Use this template → Create a new repository** at the top of this repo on GitHub, then clone your new repository and run `./setup_ws`.
 
-Running `./setup_workspace` without arguments displays the available ROS 2 distributions and lets you select one interactively (or pass it directly, e.g. `./setup_workspace jazzy`). This script automatically installs [Pixi](https://pixi.sh) if it is not already on your system, syncs the workspace name in `pixi.toml` to your folder name, installs the ROS 2 environment, and configures the matching Python version across `pixi.toml`, `.vscode/settings.json`, and `pyrefly.toml`.
+Running `./setup_ws` without arguments displays the available ROS 2 distributions and lets you select one interactively (or pass it directly, e.g. `./setup_ws jazzy`). This script automatically installs [Pixi](https://pixi.sh) if it is not already on your system, syncs the workspace name in `pixi.toml` to your folder name, installs the ROS 2 environment, and configures the matching Python version across `pixi.toml`, `.vscode/settings.json`, and `pyrefly.toml`.
 
 > [!NOTE]
-> If `setup_workspace` installed Pixi for the first time and `pixi` is not found in your current terminal afterwards, close and reopen your terminal or run `exec bash` to reload your `PATH`.
+> If `setup_ws` installed Pixi for the first time and `pixi` is not found in your current terminal afterwards, close and reopen your terminal or run `exec bash` to reload your `PATH`.
 
 ### 2. Enter Environment & Build
 ```bash
@@ -82,17 +82,17 @@ For subsequent sessions, open Ubuntu by either:
 - Opening **Windows Terminal** and selecting the Ubuntu profile.
 
 ### Step 3: Clone and Launch the Workspace
-Create your workspace in your Linux home directory (avoid cloning directly onto Windows drive paths like `C:\` or `/mnt/c/` for optimal file I/O performance) using either **Use this template** on GitHub or a shallow clone without `.git` history, then run `setup_workspace`:
+Create your workspace in your Linux home directory (avoid cloning directly onto Windows drive paths like `C:\` or `/mnt/c/` for optimal file I/O performance) using either **Use this template** on GitHub or a shallow clone without `.git` history, then run `setup_ws`:
 ```bash
 mkdir ~/my_robot_ws
 cd ~/my_robot_ws
 git clone --depth 1 https://github.com/CoreBotics-Lab/pixi_ros2_Template.git .
 rm -rf .git
-./setup_workspace
+./setup_ws
 exec bash   # Reload PATH if Pixi was installed for the first time
 pixi shell
 ```
-*(You can also pass a distribution directly, e.g. `./setup_workspace jazzy` or `./setup_workspace lyrical`.)*
+*(You can also pass a distribution directly, e.g. `./setup_ws jazzy` or `./setup_ws lyrical`.)*
 
 ### Step 4: VS Code Integration (Recommended)
 1. Install [VS Code](https://code.visualstudio.com/) on Windows.
@@ -185,17 +185,17 @@ pixi run ros2 run demo_nodes_py listener
 
 ## Switching Between ROS 2 Distros
 
-This template defaults to **ROS 2 Jazzy** (LTS), but switching between distributions (such as transitioning from `jazzy` to `lyrical`) can be performed either automatically via `./setup_workspace` or manually.
+This template defaults to **ROS 2 Jazzy** (LTS), but switching between distributions (such as transitioning from `jazzy` to `lyrical`) can be performed either automatically via `./setup_ws` or manually.
 
 ### One-Command Quick Switch
-From the workspace root directory (or by invoking the script by path), run `./setup_workspace` for interactive selection or pass your target distribution directly:
+From the workspace root directory (or by invoking the script by path), run `./setup_ws` for interactive selection or pass your target distribution directly:
 
 ```bash
 cd ~/my_robot_ws
-./setup_workspace lyrical
+./setup_ws lyrical
 ```
 
-What `setup_workspace` does:
+What `setup_ws` does:
 - Fetches active and end-of-life ROS 2 distributions from `docs.ros.org` (filtered by RoboStack availability) and marks the most mature LTS with at least 18 months of support remaining as `[Recommended]`.
 - Validates that `https://prefix.dev/robostack-<distro>` exists before modifying any files.
 - Syncs the workspace `name` in `pixi.toml` to the folder name.
@@ -203,7 +203,7 @@ What `setup_workspace` does:
 - Otherwise, updates `pixi.toml` and `.vscode/settings.json`, cleans `pixi.lock`, `build/`, `install/`, `log/`, and `.pixi/`, resolves the recommended Python version from `docs.ros.org` and Ubuntu's Launchpad archive (falling back to `*` if RoboStack lacks that Python ABI), runs `pixi install`, and syncs the installed Python version across `pixi.toml`, `.vscode/settings.json`, and `pyrefly.toml`.
 
 > [!NOTE]
-> If `setup_workspace` installed Pixi for the first time and `pixi` is not found in your current terminal afterwards, close and reopen your terminal or run `exec bash` to reload your `PATH`.
+> If `setup_ws` installed Pixi for the first time and `pixi` is not found in your current terminal afterwards, close and reopen your terminal or run `exec bash` to reload your `PATH`.
 
 ### Manual Switch Instructions
 
@@ -254,5 +254,5 @@ pixi run build
 ├── src/                   # Place your ROS 2 packages here
 ├── pixi.toml              # Pixi environment & dependencies specification
 ├── pyrefly.toml           # Python type-checking configuration
-└── setup_workspace        # Helper script to setup and switch ROS 2 distributions
+└── setup_ws        # Helper script to setup and switch ROS 2 distributions
 ```
