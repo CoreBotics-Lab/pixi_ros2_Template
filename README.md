@@ -84,8 +84,8 @@ For subsequent sessions, open Ubuntu by either:
 ### Step 3: Clone and Launch the Workspace
 Create your workspace in your Linux home directory (avoid cloning directly onto Windows drive paths like `C:\` or `/mnt/c/` for optimal file I/O performance) using either **Use this template** on GitHub or a shallow clone without `.git` history, then run `setup_ws`:
 ```bash
-mkdir ~/my_robot_ws
-cd ~/my_robot_ws
+cd ~/
+mkdir ~/my_robot_ws && cd ~/my_robot_ws
 git clone --depth 1 https://github.com/CoreBotics-Lab/pixi_ros2_Template.git .
 rm -rf .git
 ./setup_ws
