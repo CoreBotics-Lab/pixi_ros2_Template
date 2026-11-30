@@ -223,7 +223,29 @@ ensure_pixi() {
     fi
 }
 
+ensure_terminator() {
+    if command -v terminator >/dev/null 2>&1; then
+        return 0
+    fi
+
+    echo "Terminator is not installed. Installing Terminator..."
+    if ! command -v apt >/dev/null 2>&1; then
+        echo "Warning: 'apt' not found; skipping Terminator installation." >&2
+        return 0
+    fi
+
+    if [[ "$(id -u)" -eq 0 ]]; then
+        apt update && apt install terminator -y
+    elif command -v sudo >/dev/null 2>&1; then
+        sudo apt update && sudo apt install terminator -y
+    else
+        echo "Warning: 'sudo' not found; skipping Terminator installation." >&2
+        return 0
+    fi
+}
+
 ensure_pixi
+ensure_terminator
 
 if [[ ! "$TARGET_DISTRO" =~ ^[a-z0-9_-]+$ ]]; then
     echo "Error: Invalid distro name '$TARGET_DISTRO'. Expected lowercase alphanumeric characters, '-' or '_'." >&2
