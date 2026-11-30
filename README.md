@@ -76,15 +76,33 @@ Windows users can run this template with full GPU acceleration, GUI display supp
 3. Restart your computer if prompted by Windows.
 4. After restarting, Ubuntu will launch in a terminal window. Follow the prompt to create your Linux username and password.
 
-### Step 2: Open Ubuntu Terminal
+### Step 2: Enable Mirrored Networking
+WSL2 uses a virtual NAT adapter by default, which frequently throttles package download speeds on Wi-Fi drivers and VPNs. Configure mirrored networking so WSL2 shares your Windows host network stack directly:
+
+1. Press `Win + R`, run `notepad %USERPROFILE%\.wslconfig`, and add:
+   ```ini
+   [wsl2]
+   networkingMode=mirrored
+   dnsTunneling=true
+   autoProxy=true
+   ```
+2. Save the file, then restart WSL from Windows PowerShell or Command Prompt:
+   ```powershell
+   wsl --shutdown
+   ```
+
+### Step 3: Open Ubuntu Terminal
 For subsequent sessions, open Ubuntu by either:
 - Searching for **Ubuntu** in the Windows Start menu.
-- Opening **Windows Terminal** and selecting the Ubuntu profile.
+- Setting Ubuntu 24.04 as your default WSL distribution (once) and launching it from PowerShell or Command Prompt:
+  ```powershell
+  wsl --set-default Ubuntu-24.04
+  wsl
+  ```
 
-### Step 3: Clone and Launch the Workspace
+### Step 4: Clone and Launch the Workspace
 Create your workspace in your Linux home directory (avoid cloning directly onto Windows drive paths like `C:\` or `/mnt/c/` for optimal file I/O performance) using either **Use this template** on GitHub or a shallow clone without `.git` history, then run `setup_ws`:
 ```bash
-cd ~/
 mkdir ~/my_robot_ws && cd ~/my_robot_ws
 git clone --depth 1 https://github.com/CoreBotics-Lab/pixi_ros2_Template.git .
 rm -rf .git
@@ -94,7 +112,7 @@ pixi shell
 ```
 *(You can also pass a distribution directly, e.g. `./setup_ws jazzy` or `./setup_ws lyrical`.)*
 
-### Step 4: VS Code Integration (Recommended)
+### Step 5: VS Code Integration (Recommended)
 1. Install [VS Code](https://code.visualstudio.com/) on Windows.
 2. Install the **WSL** extension (`ms-vscode-remote.remote-wsl`) from the VS Code Marketplace.
 3. Inside your Ubuntu terminal, navigate to your workspace directory and launch VS Code:
@@ -102,50 +120,10 @@ pixi shell
    cd ~/my_robot_ws
    code .
    ```
-   > [!TIP]
-   > If running `code .` outputs `command not found: code`, open VS Code on Windows, press `Ctrl+Shift+P` (or `F1`), select **WSL: Connect to WSL**, and open the folder `~/my_robot_ws`. This initializes the VS Code WSL server agent and registers the terminal shortcut permanently.
+> [!TIP]
+> If running `code .` outputs `command not found: code`, open VS Code on Windows, press `Ctrl+Shift+P` (or `F1`), select **WSL: Connect to WSL**, and open the folder `~/my_robot_ws`. This initializes the VS Code WSL server agent and registers the terminal shortcut permanently.
 
-   VS Code will connect directly into your WSL2 Linux workspace with all template settings, Clangd, and Pyrefly tooling pre-configured. Graphical applications (RViz2, Gazebo) launched from the terminal will open seamlessly on your Windows desktop via WSLg.
-
-### Troubleshooting: Slow Download Speeds in WSL2
-WSL2 uses a virtual NAT adapter by default, which can throttle `pixi install` download speeds on certain Wi-Fi drivers, VPNs, or IPv6 routes. If package downloads are unusually slow:
-
-1. **Enable Mirrored Networking on Windows**:
-   - Press `Win + R`, run `notepad %USERPROFILE%\.wslconfig`, and add:
-     ```ini
-     [wsl2]
-     networkingMode=mirrored
-     dnsTunneling=true
-     autoProxy=true
-     ```
-   - Save the file, then restart WSL from Windows PowerShell or Command Prompt:
-     ```powershell
-     wsl --shutdown
-     ```
-
-2. **Disable IPv6 in Ubuntu (if CDN routing hangs on IPv6)**:
-   Reopen your Ubuntu terminal and apply the change for the current session:
-   ```bash
-   sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
-   sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
-   ```
-   To make this change **persistent** across WSL restarts:
-   1. Create `/etc/sysctl.d/99-disable-ipv6.conf` with both rules:
-      ```bash
-      sudo tee /etc/sysctl.d/99-disable-ipv6.conf <<'EOF'
-      net.ipv6.conf.all.disable_ipv6=1
-      net.ipv6.conf.default.disable_ipv6=1
-      EOF
-      ```
-   2. Reload `sysctl` settings immediately:
-      ```bash
-      sudo sysctl --system
-      ```
-   3. Verify IPv6 is disabled (both commands should output `1`):
-      ```bash
-      cat /proc/sys/net/ipv6/conf/all/disable_ipv6
-      cat /proc/sys/net/ipv6/conf/default/disable_ipv6
-      ```
+VS Code will connect directly into your WSL2 Linux workspace with all template settings, Clangd, and Pyrefly tooling pre-configured. Graphical applications (RViz2, Gazebo) launched from the terminal will open seamlessly on your Windows desktop via WSLg.
 
 ---
 
