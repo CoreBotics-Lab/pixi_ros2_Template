@@ -107,6 +107,46 @@ pixi shell
 
    VS Code will connect directly into your WSL2 Linux workspace with all template settings, Clangd, and Pyrefly tooling pre-configured. Graphical applications (RViz2, Gazebo) launched from the terminal will open seamlessly on your Windows desktop via WSLg.
 
+### Troubleshooting: Slow Download Speeds in WSL2
+WSL2 uses a virtual NAT adapter by default, which can throttle `pixi install` download speeds on certain Wi-Fi drivers, VPNs, or IPv6 routes. If package downloads are unusually slow:
+
+1. **Enable Mirrored Networking on Windows**:
+   - Press `Win + R`, run `notepad %USERPROFILE%\.wslconfig`, and add:
+     ```ini
+     [wsl2]
+     networkingMode=mirrored
+     dnsTunneling=true
+     autoProxy=true
+     ```
+   - Save the file, then restart WSL from Windows PowerShell or Command Prompt:
+     ```powershell
+     wsl --shutdown
+     ```
+
+2. **Disable IPv6 in Ubuntu (if CDN routing hangs on IPv6)**:
+   Reopen your Ubuntu terminal and apply the change for the current session:
+   ```bash
+   sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
+   sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1
+   ```
+   To make this change **persistent** across WSL restarts:
+   1. Create `/etc/sysctl.d/99-disable-ipv6.conf` with both rules:
+      ```bash
+      sudo tee /etc/sysctl.d/99-disable-ipv6.conf <<'EOF'
+      net.ipv6.conf.all.disable_ipv6=1
+      net.ipv6.conf.default.disable_ipv6=1
+      EOF
+      ```
+   2. Reload `sysctl` settings immediately:
+      ```bash
+      sudo sysctl --system
+      ```
+   3. Verify IPv6 is disabled (both commands should output `1`):
+      ```bash
+      cat /proc/sys/net/ipv6/conf/all/disable_ipv6
+      cat /proc/sys/net/ipv6/conf/default/disable_ipv6
+      ```
+
 ---
 
 ## Testing the Setup

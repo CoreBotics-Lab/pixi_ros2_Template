@@ -198,23 +198,6 @@ else
     TARGET_DISTRO="$1"
 fi
 
-if [[ ! "$TARGET_DISTRO" =~ ^[a-z0-9_-]+$ ]]; then
-    echo "Error: Invalid distro name '$TARGET_DISTRO'. Expected lowercase alphanumeric characters, '-' or '_'." >&2
-    exit 1
-fi
-
-if [[ ! -f "pixi.toml" ]]; then
-    echo "Error: pixi.toml not found in $SCRIPT_DIR" >&2
-    exit 1
-fi
-
-CURRENT_DISTRO="$(sed -n 's/.*robostack-\([a-z0-9_-]*\).*/\1/p' pixi.toml | head -n 1)"
-
-if [[ -z "$CURRENT_DISTRO" ]]; then
-    echo "Error: Could not detect current ROS 2 distro from pixi.toml." >&2
-    exit 1
-fi
-
 ensure_pixi() {
     if command -v pixi >/dev/null 2>&1; then
         return 0
@@ -239,6 +222,25 @@ ensure_pixi() {
         exit 1
     fi
 }
+
+ensure_pixi
+
+if [[ ! "$TARGET_DISTRO" =~ ^[a-z0-9_-]+$ ]]; then
+    echo "Error: Invalid distro name '$TARGET_DISTRO'. Expected lowercase alphanumeric characters, '-' or '_'." >&2
+    exit 1
+fi
+
+if [[ ! -f "pixi.toml" ]]; then
+    echo "Error: pixi.toml not found in $SCRIPT_DIR" >&2
+    exit 1
+fi
+
+CURRENT_DISTRO="$(sed -n 's/.*robostack-\([a-z0-9_-]*\).*/\1/p' pixi.toml | head -n 1)"
+
+if [[ -z "$CURRENT_DISTRO" ]]; then
+    echo "Error: Could not detect current ROS 2 distro from pixi.toml." >&2
+    exit 1
+fi
 
 sync_python_version() {
     local python_bin=".pixi/envs/default/bin/python"
